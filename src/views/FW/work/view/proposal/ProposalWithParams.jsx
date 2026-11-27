@@ -858,7 +858,7 @@ const ProposalWithParamsContent = () => {
     {
       key: "card",
       render: (_, record) => (
-        <div className="tw-flex tw-flex-col tw-gap-1 tw-py-1">
+        <div className="fwp-mcard tw-flex tw-flex-col tw-gap-1">
           <div className="tw-flex tw-items-start tw-justify-between tw-gap-2">
             <div className="tw-font-medium tw-text-[15px] tw-leading-snug tw-min-w-0 tw-break-words">
               {nameLink(record)}
@@ -969,7 +969,7 @@ const ProposalWithParamsContent = () => {
 
   // Props bảng dùng chung cho tab "Tất cả" và từng loại đề xuất
   const tableLayoutProps = isMobile
-    ? { columns: mobileColumns, showHeader: false, size: "small", tableLayout: "fixed" } // fixed: chữ dài cắt "..." thay vì đẩy rộng thẻ
+    ? { columns: mobileColumns, showHeader: false, size: "small", tableLayout: "fixed", rowClassName: () => "fwp-mrow" } // fixed: chữ dài cắt "..." thay vì đẩy rộng thẻ
     : {
         columns: desktopColumns,
         tableLayout: "fixed",
@@ -3442,4 +3442,11 @@ export default ProposalWithParams;
 const PROPOSAL_LIST_CSS = `
 .fwp-name { font-weight: 500; color: #1f2937; text-decoration: none; line-height: 1.4; word-break: break-word; }
 a.fwp-name:hover { color: #1677ff; text-decoration: underline; }
+/* Điện thoại: mỗi đề xuất là một thẻ trắng riêng, cách nhau 10px trên nền xám (thay cho đường kẻ mờ giữa các dòng) */
+.ant-table-wrapper:has(tr.fwp-mrow) .ant-table,
+.ant-table-wrapper:has(tr.fwp-mrow) .ant-table-container { background: transparent !important; }
+.ant-table-tbody > tr.fwp-mrow > td { padding: 0 0 10px !important; border-bottom: 0 !important; background: transparent !important; }
+.ant-table-tbody > tr.fwp-mrow:hover > td { background: transparent !important; }
+.fwp-mcard { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+.fwp-mcard:active { background: #f9fafb; }
 `;

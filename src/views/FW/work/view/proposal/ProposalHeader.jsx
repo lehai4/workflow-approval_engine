@@ -17,7 +17,7 @@ import {
   Tooltip,
 } from "antd";
 import dayjs from "dayjs";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const FilterGroup = ({
   isMobile,
@@ -163,6 +163,16 @@ const ProposalHeader = ({
   const screens = useBreakpoint();
   const isMobile = !screens.md;
   const isTablet = screens.md && !screens.lg;
+  // Màn rộng (>= 1660px, đã tính sidebar 230px): tiêu đề + ô lọc + nút trên MỘT hàng
+  // (2 hàng thì ô lọc dồn trái, trống ở giữa); hẹp hơn: 2 hàng để ô lọc không tràn / rớt dòng
+  const [isWide, setIsWide] = useState(false); // false lúc render server, đo lại trong useEffect
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1660px)");
+    const apply = () => setIsWide(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
 
   const filterCount = useMemo(() => {
     let count = 0;
@@ -195,6 +205,25 @@ const ProposalHeader = ({
   };
 
 
+  const desktopFilters = (
+        <FilterGroup
+          isMobile={isMobile}
+          search={search}
+          setSearch={setSearch}
+          allProposalType={allProposalType}
+          setActiveTabKey={setActiveTabKey}
+          onRangeChange={onRangeChange}
+          rangePresets={rangePresets}
+          reloadOnData={reloadOnData}
+          handleExportExcel={handleExportExcel}
+          type={type}
+          setOpen={setOpen}
+          closeDrawerIfMobile={closeDrawerIfMobile}
+          setOpenDrawer={setOpenDrawer}
+          state={state}
+        />
+  );
+
   return (
     <div className="tw-flex tw-flex-col tw-shrink-0 tw-bg-white tw-shadow-sm">
       <div
@@ -207,6 +236,10 @@ const ProposalHeader = ({
         <span className="tw-font-semibold tw-text-lg tw-whitespace-nowrap tw-mr-2">
           {isMobile ? "Đề xuất" : "Danh sách đề xuất"}
         </span>
+
+        {isWide && (
+          <div className="tw-flex tw-flex-1 tw-min-w-0 tw-justify-end">{desktopFilters}</div>
+        )}
 
         <div className="tw-flex tw-items-center tw-gap-2">
           {!isMobile && (
@@ -253,24 +286,7 @@ const ProposalHeader = ({
         </div>
        </div>
 
-        {!isMobile && (
-          <FilterGroup
-            isMobile={isMobile}
-            search={search}
-            setSearch={setSearch}
-            allProposalType={allProposalType}
-            setActiveTabKey={setActiveTabKey}
-            onRangeChange={onRangeChange}
-            rangePresets={rangePresets}
-            reloadOnData={reloadOnData}
-            handleExportExcel={handleExportExcel}
-            type={type}
-            setOpen={setOpen}
-            closeDrawerIfMobile={closeDrawerIfMobile}
-            setOpenDrawer={setOpenDrawer}
-            state={state}
-          />
-        )}
+        {!isMobile && !isWide && desktopFilters}
       </div>
 
       <Drawer
